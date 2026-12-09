@@ -24,13 +24,13 @@ DFRobot_BloodOxygen_S_I2C sensor(&Wire, I2C_ADDRESS);
 
 // ---------------- WIFI ----------------
 
-const char* WIFI_SSID = "BELCHIOR";
-const char* WIFI_PASSWORD = "rodrigoerita0";
+const char* WIFI_SSID = "iPhone de Rogério";
+const char* WIFI_PASSWORD = "iphonerogerio";
 
 // ---------------- BACKEND ----------------
 
 const char* SERVER_URL =
-  "http://192.168.68.52:8080/api/measurements";
+  "http://172.20.10.5:8080/api/measurements";
 
 const char* DEVICE_ID = "EASYTRACK-001";
 
