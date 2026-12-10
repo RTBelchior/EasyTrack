@@ -6,12 +6,14 @@ const cors = require("cors");
 const db = require("./config/database");
 
 const measurementsRoutes = require("./routes/measurements");
+const usersRoutes = require("./routes/users");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use("/api/measurements", measurementsRoutes);
+app.use("/api/users", usersRoutes);
 
 // Verificar se o servidor está a funcionar
 app.get("/", (req, res) => {
