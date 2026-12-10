@@ -11,6 +11,11 @@ const sessionsRoutes = require("./routes/sessions");
 const usersRoutes = require("./routes/users");
 const clubsRoutes = require("./routes/clubs");
 const teamsRoutes = require("./routes/teams");
+const consolesRoutes = require("./routes/consoles");
+const gamesRoutes = require("./routes/games");
+const gameEventsRoutes = require("./routes/gameEvents");
+const devicesRoutes = require("./routes/devices");
+const deviceAssignmentsRoutes = require("./routes/deviceAssignments");
 
 const app = express();
 
@@ -22,6 +27,11 @@ app.use("/api/sessions", sessionsRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/clubs", clubsRoutes);
 app.use("/api/teams", teamsRoutes);
+app.use("/api/consoles", consolesRoutes);
+app.use("/api/games", gamesRoutes);
+app.use("/api/game-events", gameEventsRoutes);
+app.use("/api/devices", devicesRoutes);
+app.use("/api/device-assignments", deviceAssignmentsRoutes);
 
 // Verificar se o servidor está a funcionar
 app.get("/", (req, res) => {
