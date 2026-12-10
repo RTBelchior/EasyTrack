@@ -92,7 +92,12 @@ router.post("/", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Erro ao guardar medição:", error.message);
+        console.error("========== ERRO AO GUARDAR MEDIÇÃO ==========");
+        console.error("Mensagem:", error.message);
+        console.error("Código:", error.code);
+        console.error("SQL Message:", error.sqlMessage);
+        console.error("SQL State:", error.sqlState);
+        console.error("=============================================");
 
         res.status(500).json({
             erro: "Não foi possível guardar a medição."
