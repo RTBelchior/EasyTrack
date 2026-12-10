@@ -5,10 +5,13 @@ const express = require("express");
 const cors = require("cors");
 const db = require("./config/database");
 
+const measurementsRoutes = require("./routes/measurements");
+
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use("/api/measurements", measurementsRoutes);
 
 // Verificar se o servidor está a funcionar
 app.get("/", (req, res) => {
