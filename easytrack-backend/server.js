@@ -1,0 +1,46 @@
+
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+const db = require("./config/database");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// Verificar se o servidor está a funcionar
+app.get("/", (req, res) => {
+    res.json({
+        message: "EasyTrack API está a funcionar!"
+    });
+});
+
+// Verificar ligação à base de dados
+app.get("/api/health", async (req, res) => {
+    try {
+        const [rows] = await db.query("SELECT 1 AS resultado");
+
+        res.json({
+            server: "Online",
+            database: "Connected",
+            test: rows[0].resultado
+        });
+
+    } catch (error) {
+        console.error("Erro MySQL:", error.message);
+
+        res.status(500).json({
+            server: "Online",
+            database: "Disconnected",
+            error: "Não foi possível ligar à base de dados."
+        });
+    }
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`EasyTrack API disponível na porta ${PORT}`);
+});
