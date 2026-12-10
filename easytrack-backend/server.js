@@ -6,14 +6,22 @@ const cors = require("cors");
 const db = require("./config/database");
 
 const measurementsRoutes = require("./routes/measurements");
+const participantsRoutes = require("./routes/participants");
+const sessionsRoutes = require("./routes/sessions");
 const usersRoutes = require("./routes/users");
+const clubsRoutes = require("./routes/clubs");
+const teamsRoutes = require("./routes/teams");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use("/api/measurements", measurementsRoutes);
+app.use("/api/participants", participantsRoutes);
+app.use("/api/sessions", sessionsRoutes);
 app.use("/api/users", usersRoutes);
+app.use("/api/clubs", clubsRoutes);
+app.use("/api/teams", teamsRoutes);
 
 // Verificar se o servidor está a funcionar
 app.get("/", (req, res) => {
