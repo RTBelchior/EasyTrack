@@ -2,4 +2,16 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="fundo">#FF07080B</color>
+    <color name="cartao">#FF0C0F14</color>
+    <color name="contorno">#FF1C222B</color>
+    <color name="chip">#FF14181F</color>
+    <color name="chip_contorno">#FF222833</color>
+    <color name="texto">#FFF5F6F8</color>
+    <color name="muted">#FF8A93A3</color>
+    <color name="vermelho">#FFFF4D5E</color>
+    <color name="verde">#FF4ADE80</color>
+    <color name="laranja">#FFF5A524</color>
+    <color name="azul">#FF60A5FA</color>
+    <color name="teal">#FF2DD4BF</color>
 </resources>

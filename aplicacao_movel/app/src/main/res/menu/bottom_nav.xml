@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_painel" android:icon="@drawable/ic_pulse" android:title="Painel" />
+    <item android:id="@+id/nav_jogo" android:icon="@drawable/ic_equipa" android:title="Jogo" />
+    <item android:id="@+id/nav_historico" android:icon="@drawable/ic_grafico" android:title="Histórico" />
+    <item android:id="@+id/nav_pulseira" android:icon="@drawable/ic_pulseira" android:title="Pulseira" />
+    <item android:id="@+id/nav_ajustes" android:icon="@drawable/ic_ajustes" android:title="Ajustes" />
+</menu>

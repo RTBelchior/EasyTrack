@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fundo"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="28dp">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="40dp"
+            android:background="@drawable/bg_card"
+            android:contentDescription="@null"
+            android:padding="14dp"
+            android:src="@drawable/ic_pulse" />
+
+        <TextView
+            style="@style/NumItalico"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="EasyTrack"
+            android:textSize="46sp" />
+
+        <TextView
+            style="@style/Texto.Muted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Pulsação, oxigénio e velocidade, sempre à mão."
+            android:textSize="17sp" />
+
+        <TextView
+            style="@style/Texto.Negrito"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="48dp"
+            android:text="Email"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etEmail"
+            style="@style/Texto"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:autofillHints="emailAddress"
+            android:background="@drawable/bg_input"
+            android:hint="nome@exemplo.pt"
+            android:inputType="textEmailAddress"
+            android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+            android:textColorHint="@color/muted"
+            android:textSize="17sp" />
+
+        <TextView
+            style="@style/Texto.Negrito"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Palavra-passe"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etPass"
+            style="@style/Texto"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:autofillHints="password"
+            android:background="@drawable/bg_input"
+            android:hint="••••••••"
+            android:inputType="textPassword"
+            android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+            android:textColorHint="@color/muted"
+            android:textSize="17sp" />
+
+        <TextView
+            android:id="@+id/tvEsqueceu"
+            style="@style/Texto.Negrito"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:gravity="center_vertical"
+            android:text="Esqueceste-te da palavra-passe?"
+            android:textSize="14sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEntrar"
+            style="@style/BotaoBranco"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:text="Entrar"
+            android:textSize="17sp" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tvCriarConta"
+            style="@style/Texto.Muted"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="Ainda não tens conta?  Criar conta"
+            android:textSize="15sp" />
+    </LinearLayout>
+</ScrollView>

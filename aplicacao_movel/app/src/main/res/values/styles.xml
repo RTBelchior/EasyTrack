@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Textos -->
+    <style name="Texto">
+        <item name="android:textColor">@color/texto</item>
+        <item name="android:fontFamily">@font/barlow_regular</item>
+        <item name="fontFamily">@font/barlow_regular</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Texto.Muted">
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="Texto.Negrito">
+        <item name="android:fontFamily">@font/barlow_bold</item>
+        <item name="fontFamily">@font/barlow_bold</item>
+    </style>
+
+    <style name="Rotulo" parent="Texto.Muted">
+        <item name="android:fontFamily">@font/barlow_bold</item>
+        <item name="fontFamily">@font/barlow_bold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.14</item>
+    </style>
+
+    <!-- Números grandes (condensado) -->
+    <style name="Num" parent="Texto">
+        <item name="android:fontFamily">@font/barlowcondensed_bold</item>
+        <item name="fontFamily">@font/barlowcondensed_bold</item>
+    </style>
+
+    <style name="NumItalico" parent="Texto">
+        <item name="android:fontFamily">@font/barlowcondensed_bolditalic</item>
+        <item name="fontFamily">@font/barlowcondensed_bolditalic</item>
+    </style>
+
+    <style name="NumUnidade" parent="Texto.Muted">
+        <item name="android:fontFamily">@font/barlowcondensed_semibold</item>
+        <item name="fontFamily">@font/barlowcondensed_semibold</item>
+    </style>
+
+    <!-- Campos de texto -->
+    <style name="Campo" parent="Texto">
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textColorHint">@color/muted</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <!-- Botões -->
+    <style name="BotaoBranco" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/white</item>
+        <item name="android:textColor">@color/fundo</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">@font/barlow_bold</item>
+        <item name="fontFamily">@font/barlow_bold</item>
+    </style>
+
+    <style name="BotaoContorno" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/chip_contorno</item>
+        <item name="android:textColor">@color/texto</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">@font/barlow_bold</item>
+        <item name="fontFamily">@font/barlow_bold</item>
+    </style>
+
+    <!-- Barra de navegação -->
+    <style name="IndicadorNav" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/white</item>
+    </style>
+</resources>
