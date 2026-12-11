@@ -9,13 +9,16 @@ const measurementsRoutes = require("./routes/measurements");
 const participantsRoutes = require("./routes/participants");
 const sessionsRoutes = require("./routes/sessions");
 const usersRoutes = require("./routes/users");
+const deviceAssignmentsRoutes = require("./routes/deviceAssignments");
+const alertConfigurationsRoutes = require("./routes/alertConfigurations");
 const clubsRoutes = require("./routes/clubs");
 const teamsRoutes = require("./routes/teams");
 const consolesRoutes = require("./routes/consoles");
 const gamesRoutes = require("./routes/games");
 const gameEventsRoutes = require("./routes/gameEvents");
 const devicesRoutes = require("./routes/devices");
-const deviceAssignmentsRoutes = require("./routes/deviceAssignments");
+
+const alertsRoutes = require("./routes/alerts");
 
 const app = express();
 
@@ -25,6 +28,8 @@ app.use("/api/measurements", measurementsRoutes);
 app.use("/api/participants", participantsRoutes);
 app.use("/api/sessions", sessionsRoutes);
 app.use("/api/users", usersRoutes);
+app.use("/api/alerts", alertsRoutes);
+app.use("/api/alert-configurations", alertConfigurationsRoutes);
 app.use("/api/clubs", clubsRoutes);
 app.use("/api/teams", teamsRoutes);
 app.use("/api/consoles", consolesRoutes);
