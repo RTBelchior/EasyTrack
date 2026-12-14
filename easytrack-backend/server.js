@@ -17,7 +17,7 @@ const consolesRoutes = require("./routes/consoles");
 const gamesRoutes = require("./routes/games");
 const gameEventsRoutes = require("./routes/gameEvents");
 const devicesRoutes = require("./routes/devices");
-
+const summariesRoutes = require("./routes/summaries");
 const alertsRoutes = require("./routes/alerts");
 
 const app = express();
@@ -37,6 +37,8 @@ app.use("/api/games", gamesRoutes);
 app.use("/api/game-events", gameEventsRoutes);
 app.use("/api/devices", devicesRoutes);
 app.use("/api/device-assignments", deviceAssignmentsRoutes);
+app.use("/api/summaries", summariesRoutes);
+
 
 // Verificar se o servidor está a funcionar
 app.get("/", (req, res) => {
