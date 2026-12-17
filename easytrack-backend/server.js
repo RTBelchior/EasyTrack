@@ -5,6 +5,9 @@ const express = require("express");
 const cors = require("cors");
 const db = require("./config/database");
 
+const authRoutes = require("./routes/auth");
+const authMiddleware = require("./middleware/authMiddleware");
+
 const measurementsRoutes = require("./routes/measurements");
 const participantsRoutes = require("./routes/participants");
 const sessionsRoutes = require("./routes/sessions");
@@ -19,36 +22,22 @@ const gameEventsRoutes = require("./routes/gameEvents");
 const devicesRoutes = require("./routes/devices");
 const summariesRoutes = require("./routes/summaries");
 const alertsRoutes = require("./routes/alerts");
-const authRoutes = require("./routes/auth");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
-app.use("/api/measurements", measurementsRoutes);
-app.use("/api/participants", participantsRoutes);
-app.use("/api/sessions", sessionsRoutes);
-app.use("/api/users", usersRoutes);
-app.use("/api/alerts", alertsRoutes);
-app.use("/api/alert-configurations", alertConfigurationsRoutes);
-app.use("/api/clubs", clubsRoutes);
-app.use("/api/teams", teamsRoutes);
-app.use("/api/consoles", consolesRoutes);
-app.use("/api/games", gamesRoutes);
-app.use("/api/game-events", gameEventsRoutes);
-app.use("/api/devices", devicesRoutes);
-app.use("/api/device-assignments", deviceAssignmentsRoutes);
-app.use("/api/summaries", summariesRoutes);
-app.use("/api/auth", authRoutes);
 
-// Verificar se o servidor está a funcionar
+// ==========================================
+// ROTAS PÚBLICAS
+// ==========================================
+
 app.get("/", (req, res) => {
     res.json({
         message: "EasyTrack API está a funcionar!"
     });
 });
 
-// Verificar ligação à base de dados
 app.get("/api/health", async (req, res) => {
     try {
         const [rows] = await db.query("SELECT 1 AS resultado");
@@ -69,6 +58,38 @@ app.get("/api/health", async (req, res) => {
         });
     }
 });
+
+// Login público
+app.use("/api/auth", authRoutes);
+
+// ==========================================
+// MIDDLEWARE JWT
+// ==========================================
+
+app.use("/api", authMiddleware);
+
+// ==========================================
+// ROTAS PROTEGIDAS
+// ==========================================
+
+app.use("/api/measurements", measurementsRoutes);
+app.use("/api/participants", participantsRoutes);
+app.use("/api/sessions", sessionsRoutes);
+app.use("/api/users", usersRoutes);
+app.use("/api/alerts", alertsRoutes);
+app.use("/api/alert-configurations", alertConfigurationsRoutes);
+app.use("/api/clubs", clubsRoutes);
+app.use("/api/teams", teamsRoutes);
+app.use("/api/consoles", consolesRoutes);
+app.use("/api/games", gamesRoutes);
+app.use("/api/game-events", gameEventsRoutes);
+app.use("/api/devices", devicesRoutes);
+app.use("/api/device-assignments", deviceAssignmentsRoutes);
+app.use("/api/summaries", summariesRoutes);
+
+// ==========================================
+// INICIAR SERVIDOR
+// ==========================================
 
 const PORT = process.env.PORT || 3000;
 

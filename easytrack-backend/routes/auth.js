@@ -3,9 +3,10 @@ const express = require("express");
 const router = express.Router();
 const db = require("../config/database");
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 // ==========================================
-// POST - Iniciar sessão
+// POST - Login com JWT
 // ==========================================
 
 router.post("/login", async (req, res) => {
@@ -44,8 +45,23 @@ router.post("/login", async (req, res) => {
             });
         }
 
+        // Gerar token JWT
+        const token = jwt.sign(
+            {
+                email: user.email
+            },
+            process.env.JWT_SECRET,
+            {
+                subject: String(user.id),
+                expiresIn: process.env.JWT_EXPIRES_IN || "8h"
+            }
+        );
+
         res.status(200).json({
             mensagem: "Autenticação efetuada com sucesso.",
+            token: token,
+            tipo: "Bearer",
+            expires_in: process.env.JWT_EXPIRES_IN || "8h",
             utilizador: {
                 id: user.id,
                 nome: user.nome,
