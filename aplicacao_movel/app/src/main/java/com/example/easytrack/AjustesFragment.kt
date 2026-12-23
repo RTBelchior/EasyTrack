@@ -1,6 +1,8 @@
 package com.example.easytrack
 
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -19,14 +21,31 @@ class AjustesFragment : Fragment(R.layout.fragment_ajustes) {
         val btnJogador = view.findViewById<MaterialButton>(R.id.btnJogador)
 
         fun atualizarBotoesRole() {
+            val branco = requireContext().getColor(R.color.white)
+            val texto = requireContext().getColor(R.color.texto)
+            val fundo = requireContext().getColor(R.color.fundo)
+            val transparente = Color.TRANSPARENT
+
             if (Simulador.userRole == "treinador") {
-                btnTreinador.setBackgroundColor(requireContext().getColor(R.color.white))
-                btnTreinador.setTextColor(requireContext().getColor(R.color.fundo))
-                btnJogador.setTextColor(requireContext().getColor(R.color.texto))
+                // Treinador selecionado (Sólido branco)
+                btnTreinador.backgroundTintList = ColorStateList.valueOf(branco)
+                btnTreinador.setTextColor(fundo)
+                btnTreinador.strokeWidth = 0
+
+                // Jogador não selecionado (Transparente)
+                btnJogador.backgroundTintList = ColorStateList.valueOf(transparente)
+                btnJogador.setTextColor(texto)
+                btnJogador.strokeWidth = (1.5f * resources.displayMetrics.density).toInt()
             } else {
-                btnTreinador.setTextColor(requireContext().getColor(R.color.texto))
-                btnJogador.setBackgroundColor(requireContext().getColor(R.color.white))
-                btnJogador.setTextColor(requireContext().getColor(R.color.fundo))
+                // Treinador não selecionado (Transparente)
+                btnTreinador.backgroundTintList = ColorStateList.valueOf(transparente)
+                btnTreinador.setTextColor(texto)
+                btnTreinador.strokeWidth = (1.5f * resources.displayMetrics.density).toInt()
+
+                // Jogador selecionado (Sólido branco)
+                btnJogador.backgroundTintList = ColorStateList.valueOf(branco)
+                btnJogador.setTextColor(fundo)
+                btnJogador.strokeWidth = 0
             }
         }
         atualizarBotoesRole()
@@ -50,6 +69,6 @@ class AjustesFragment : Fragment(R.layout.fragment_ajustes) {
     private fun reiniciarMain() {
         val intent = Intent(requireContext(), MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        startActivity(intent)
+            startActivity(intent)
     }
 }

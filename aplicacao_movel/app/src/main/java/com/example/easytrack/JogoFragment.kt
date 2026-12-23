@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.DragEvent
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -58,6 +59,7 @@ class JogoFragment : Fragment(R.layout.fragment_jogo) {
             atualizar()
         }
         view.findViewById<View>(R.id.btnEventos).setOnClickListener { mostrarEventos() }
+        view.findViewById<View>(R.id.btnConvocatoria).setOnClickListener { mostrarDialogoConvocatoriaEEquipa() }
     }
 
     override fun onStart() {
@@ -96,7 +98,7 @@ class JogoFragment : Fragment(R.layout.fragment_jogo) {
         }
         tvGolos.text = Simulador.golos().toString()
 
-        // Sincronizar estado emCampo de todos os jogadores com base nas 5 posições ativas
+        // Sincronizar estado emCampo de todos los jogadores com base nas 5 posições ativas
         val emCampoSet = listOfNotNull(posGK, posFixo, posAlaE, posAlaD, posPivo).toSet()
         Simulador.jogadores.forEach { it.emCampo = it in emCampoSet }
 
@@ -213,6 +215,41 @@ class JogoFragment : Fragment(R.layout.fragment_jogo) {
                 }
                 Simulador.registarEvento("Entrou em campo", l)
                 atualizar()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun mostrarDialogoConvocatoriaEEquipa() {
+        val nomesJogadores = Simulador.jogadores.map { "#${it.jogador.numero} ${it.jogador.nome} (${it.jogador.posicao})" }.toTypedArray()
+        val selecionados = BooleanArray(Simulador.jogadores.size) { j ->
+            j in listOfNotNull(posGK, posFixo, posAlaE, posAlaD, posPivo).map { Simulador.jogadores.indexOf(it) }
+        }
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Convocatória e Equipa Inicial")
+            .setMessage("Seleciona os 5 jogadores da equipa inicial para o campo:")
+            .setMultiChoiceItems(nomesJogadores, selecionados) { _, index, isChecked ->
+                selecionados[index] = isChecked
+            }
+            .setPositiveButton("Confirmar Equipa") { _, _ ->
+                val novosEmCampo = mutableListOf<JogadorAoVivo>()
+                selecionados.indices.forEach { i ->
+                    if (selecionados[i]) {
+                        novosEmCampo.add(Simulador.jogadores[i])
+                    }
+                }
+                if (novosEmCampo.size < 5) {
+                    Toast.makeText(requireContext(), "Tens de selecionar pelo menos 5 jogadores!", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                posGK = novosEmCampo.getOrNull(0)
+                posFixo = novosEmCampo.getOrNull(1)
+                posAlaE = novosEmCampo.getOrNull(2)
+                posAlaD = novosEmCampo.getOrNull(3)
+                posPivo = novosEmCampo.getOrNull(4)
+                atualizar()
+                Toast.makeText(requireContext(), "Equipa inicial definida!", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Cancelar", null)
             .show()
