@@ -3,7 +3,45 @@ const express = require("express");
 const router = express.Router();
 const db = require("../config/database");
 
+// ==========================================
+// Verificar papel do utilizador no clube
+// ==========================================
+async function verificarPapelClube(utilizadorId, clubeId, papeis) {
+    const [rows] = await db.query(`
+        SELECT papel
+        FROM membro_clube
+        WHERE utilizador_id = ?
+          AND clube_id = ?
+          AND ativo = TRUE
+          AND papel IN (?)
+    `, [utilizadorId, clubeId, papeis]);
+
+    return rows.length > 0;
+}
+
+// ==========================================
+// Obter jogo, sessão e clube associado
+// ==========================================
+async function obterJogo(jogoId) {
+    const [rows] = await db.query(`
+        SELECT
+            j.*,
+            s.tipo,
+            s.equipa_id,
+            s.utilizador_id AS dono_sessao,
+            e.clube_id
+        FROM jogo j
+        INNER JOIN sessao s ON j.sessao_id = s.id
+        LEFT JOIN equipa e ON s.equipa_id = e.id
+        WHERE j.id = ?
+    `, [jogoId]);
+
+    return rows.length > 0 ? rows[0] : null;
+}
+
+// ==========================================
 // GET - Listar jogos
+// ==========================================
 router.get("/", async (req, res) => {
     try {
         const [rows] = await db.query(`
@@ -15,20 +53,72 @@ router.get("/", async (req, res) => {
             FROM jogo j
             INNER JOIN sessao s ON j.sessao_id = s.id
             LEFT JOIN equipa e ON s.equipa_id = e.id
+            WHERE
+                (
+                    EXISTS (
+                        SELECT 1
+                        FROM membro_clube mc
+                        WHERE mc.utilizador_id = ?
+                          AND mc.clube_id = e.clube_id
+                          AND mc.ativo = TRUE
+                          AND mc.papel IN (
+                              'admin',
+                              'treinador',
+                              'staff_medico'
+                          )
+                    )
+                    OR EXISTS (
+                        SELECT 1
+                        FROM sessao_participante sp
+                        WHERE sp.sessao_id = s.id
+                          AND sp.utilizador_id = ?
+                    )
+                )
             ORDER BY s.inicio DESC
-        `);
+        `, [req.user.id, req.user.id]);
 
         res.json(rows);
 
     } catch (error) {
         console.error("Erro ao consultar jogos:", error);
-        res.status(500).json({ erro: "Erro ao consultar jogos." });
+        res.status(500).json({
+            erro: "Erro ao consultar jogos."
+        });
     }
 });
 
+// ==========================================
 // GET - Consultar jogo por ID
+// ==========================================
 router.get("/:id", async (req, res) => {
     try {
+        const jogo = await obterJogo(req.params.id);
+
+        if (!jogo) {
+            return res.status(404).json({
+                erro: "Jogo não encontrado."
+            });
+        }
+
+        const temAcesso = await verificarPapelClube(
+            req.user.id,
+            jogo.clube_id,
+            ["admin", "treinador", "staff_medico"]
+        );
+
+        const [participantes] = await db.query(`
+            SELECT id
+            FROM sessao_participante
+            WHERE sessao_id = ?
+              AND utilizador_id = ?
+        `, [jogo.sessao_id, req.user.id]);
+
+        if (!temAcesso && participantes.length === 0) {
+            return res.status(403).json({
+                erro: "Não tem permissão para consultar este jogo."
+            });
+        }
+
         const [rows] = await db.query(`
             SELECT
                 j.*,
@@ -41,19 +131,20 @@ router.get("/:id", async (req, res) => {
             WHERE j.id = ?
         `, [req.params.id]);
 
-        if (rows.length === 0) {
-            return res.status(404).json({ erro: "Jogo não encontrado." });
-        }
-
         res.json(rows[0]);
 
     } catch (error) {
         console.error("Erro ao consultar jogo:", error);
-        res.status(500).json({ erro: "Erro ao consultar jogo." });
+        res.status(500).json({
+            erro: "Erro ao consultar jogo."
+        });
     }
 });
 
+// ==========================================
 // POST - Criar jogo
+// Apenas admin e treinador
+// ==========================================
 router.post("/", async (req, res) => {
     try {
         const {
@@ -72,11 +163,16 @@ router.post("/", async (req, res) => {
             });
         }
 
-        // Confirmar que a sessão existe e é do tipo jogo
-        const [sessoes] = await db.query(
-            "SELECT id, tipo FROM sessao WHERE id = ?",
-            [sessao_id]
-        );
+        const [sessoes] = await db.query(`
+            SELECT
+                s.id,
+                s.tipo,
+                s.equipa_id,
+                e.clube_id
+            FROM sessao s
+            LEFT JOIN equipa e ON s.equipa_id = e.id
+            WHERE s.id = ?
+        `, [sessao_id]);
 
         if (sessoes.length === 0) {
             return res.status(404).json({
@@ -84,16 +180,42 @@ router.post("/", async (req, res) => {
             });
         }
 
-        if (sessoes[0].tipo !== "jogo") {
+        const sessao = sessoes[0];
+
+        if (sessao.tipo !== "jogo") {
             return res.status(400).json({
                 erro: "A sessão indicada não é do tipo jogo."
             });
         }
 
+        if (!sessao.equipa_id || !sessao.clube_id) {
+            return res.status(400).json({
+                erro: "A sessão não está associada a uma equipa válida."
+            });
+        }
+
+        const autorizado = await verificarPapelClube(
+            req.user.id,
+            sessao.clube_id,
+            ["admin", "treinador"]
+        );
+
+        if (!autorizado) {
+            return res.status(403).json({
+                erro: "Não tem permissão para criar jogos neste clube."
+            });
+        }
+
         const [result] = await db.query(`
-            INSERT INTO jogo
-                (sessao_id, adversario, competicao, local,
-                 em_casa, golos_marcados, golos_sofridos)
+            INSERT INTO jogo (
+                sessao_id,
+                adversario,
+                competicao,
+                local,
+                em_casa,
+                golos_marcados,
+                golos_sofridos
+            )
             VALUES (?, ?, ?, ?, ?, ?, ?)
         `, [
             sessao_id,
@@ -119,19 +241,38 @@ router.post("/", async (req, res) => {
             });
         }
 
-        if (error.code === "ER_NO_REFERENCED_ROW_2") {
-            return res.status(400).json({
-                erro: "A sessão indicada não existe."
-            });
-        }
-
-        res.status(500).json({ erro: "Erro ao criar jogo." });
+        res.status(500).json({
+            erro: "Erro ao criar jogo."
+        });
     }
 });
 
+// ==========================================
 // PUT - Atualizar jogo
+// Apenas admin e treinador
+// ==========================================
 router.put("/:id", async (req, res) => {
     try {
+        const jogo = await obterJogo(req.params.id);
+
+        if (!jogo) {
+            return res.status(404).json({
+                erro: "Jogo não encontrado."
+            });
+        }
+
+        const autorizado = await verificarPapelClube(
+            req.user.id,
+            jogo.clube_id,
+            ["admin", "treinador"]
+        );
+
+        if (!autorizado) {
+            return res.status(403).json({
+                erro: "Não tem permissão para atualizar este jogo."
+            });
+        }
+
         const camposPermitidos = [
             "adversario",
             "competicao",
@@ -159,49 +300,63 @@ router.put("/:id", async (req, res) => {
 
         valores.push(req.params.id);
 
-        const [result] = await db.query(
+        await db.query(
             `UPDATE jogo SET ${campos.join(", ")} WHERE id = ?`,
             valores
         );
 
-        if (result.affectedRows === 0) {
-            const [rows] = await db.query(
-                "SELECT id FROM jogo WHERE id = ?",
-                [req.params.id]
-            );
-
-            if (rows.length === 0) {
-                return res.status(404).json({
-                    erro: "Jogo não encontrado."
-                });
-            }
-        }
-
-        res.json({ mensagem: "Jogo atualizado com sucesso." });
+        res.json({
+            mensagem: "Jogo atualizado com sucesso."
+        });
 
     } catch (error) {
         console.error("Erro ao atualizar jogo:", error);
-        res.status(500).json({ erro: "Erro ao atualizar jogo." });
+        res.status(500).json({
+            erro: "Erro ao atualizar jogo."
+        });
     }
 });
 
+// ==========================================
 // DELETE - Eliminar jogo
+// Apenas admin
+// ==========================================
 router.delete("/:id", async (req, res) => {
     try {
-        const [result] = await db.query(
+        const jogo = await obterJogo(req.params.id);
+
+        if (!jogo) {
+            return res.status(404).json({
+                erro: "Jogo não encontrado."
+            });
+        }
+
+        const autorizado = await verificarPapelClube(
+            req.user.id,
+            jogo.clube_id,
+            ["admin"]
+        );
+
+        if (!autorizado) {
+            return res.status(403).json({
+                erro: "Não tem permissão para eliminar este jogo."
+            });
+        }
+
+        await db.query(
             "DELETE FROM jogo WHERE id = ?",
             [req.params.id]
         );
 
-        if (result.affectedRows === 0) {
-            return res.status(404).json({ erro: "Jogo não encontrado." });
-        }
-
-        res.json({ mensagem: "Jogo eliminado com sucesso." });
+        res.json({
+            mensagem: "Jogo eliminado com sucesso."
+        });
 
     } catch (error) {
         console.error("Erro ao eliminar jogo:", error);
-        res.status(500).json({ erro: "Erro ao eliminar jogo." });
+        res.status(500).json({
+            erro: "Erro ao eliminar jogo."
+        });
     }
 });
 

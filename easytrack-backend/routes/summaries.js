@@ -4,24 +4,113 @@ const router = express.Router();
 const db = require("../config/database");
 
 // ==========================================
-// GET - Consultar todos os resumos
+// FUNÇÕES AUXILIARES
+// ==========================================
+
+// Verificar se o utilizador tem determinado papel no clube
+async function verificarPapelClube(utilizadorId, clubeId, papeis) {
+    if (!clubeId) return false;
+
+    const [rows] = await db.query(`
+        SELECT id
+        FROM membro_clube
+        WHERE utilizador_id = ?
+          AND clube_id = ?
+          AND ativo = TRUE
+          AND papel IN (?)
+        LIMIT 1
+    `, [utilizadorId, clubeId, papeis]);
+
+    return rows.length > 0;
+}
+
+// Obter informações de uma sessão
+async function obterSessao(sessaoId) {
+    const [rows] = await db.query(`
+        SELECT
+            s.*,
+            e.clube_id
+        FROM sessao s
+        LEFT JOIN equipa e ON s.equipa_id = e.id
+        WHERE s.id = ?
+    `, [sessaoId]);
+
+    return rows.length ? rows[0] : null;
+}
+
+// Verificar se o utilizador pode consultar uma sessão
+async function podeConsultarSessao(sessao, utilizadorId) {
+    if (!sessao) return false;
+
+    // Sessão pessoal: apenas o proprietário
+    if (sessao.tipo === "pessoal") {
+        return Number(sessao.utilizador_id) === Number(utilizadorId);
+    }
+
+    // Sessão de equipa: admin, treinador ou staff médico
+    const temPapel = await verificarPapelClube(
+        utilizadorId,
+        sessao.clube_id,
+        ["admin", "treinador", "staff_medico"]
+    );
+
+    if (temPapel) return true;
+
+    // Caso contrário, verificar se é participante
+    const [participantes] = await db.query(`
+        SELECT id
+        FROM sessao_participante
+        WHERE sessao_id = ?
+          AND utilizador_id = ?
+        LIMIT 1
+    `, [sessao.id, utilizadorId]);
+
+    return participantes.length > 0;
+}
+
+// ==========================================
+// GET - Consultar todos os resumos acessíveis
 // ==========================================
 
 router.get("/", async (req, res) => {
     try {
+        const utilizadorId = req.user.id;
+
         const [rows] = await db.query(`
             SELECT
                 r.*,
                 u.nome AS utilizador_nome
             FROM resumo_sessao r
-            INNER JOIN utilizador u ON r.utilizador_id = u.id
+            INNER JOIN utilizador u
+                ON r.utilizador_id = u.id
+            INNER JOIN sessao s
+                ON r.sessao_id = s.id
+            WHERE
+                r.utilizador_id = ?
+                OR EXISTS (
+                    SELECT 1
+                    FROM equipa e
+                    INNER JOIN membro_clube mc
+                        ON mc.clube_id = e.clube_id
+                    WHERE e.id = s.equipa_id
+                      AND mc.utilizador_id = ?
+                      AND mc.ativo = TRUE
+                      AND mc.papel IN (
+                          'admin',
+                          'treinador',
+                          'staff_medico'
+                      )
+                )
             ORDER BY r.sessao_id DESC
-        `);
+        `, [utilizadorId, utilizadorId]);
 
         res.json(rows);
+
     } catch (error) {
         console.error(error);
-        res.status(500).json({ erro: "Erro ao consultar resumos." });
+        res.status(500).json({
+            erro: "Erro ao consultar resumos."
+        });
     }
 });
 
@@ -32,20 +121,67 @@ router.get("/", async (req, res) => {
 router.get("/session/:sessionId", async (req, res) => {
     try {
         const { sessionId } = req.params;
+        const utilizadorId = req.user.id;
 
-        const [rows] = await db.query(`
+        const sessao = await obterSessao(sessionId);
+
+        if (!sessao) {
+            return res.status(404).json({
+                erro: "Sessão não encontrada."
+            });
+        }
+
+        const autorizado = await podeConsultarSessao(
+            sessao,
+            utilizadorId
+        );
+
+        if (!autorizado) {
+            return res.status(403).json({
+                erro: "Não tem permissão para consultar os resumos desta sessão."
+            });
+        }
+
+        // Jogadores só podem consultar o seu próprio resumo
+        let query = `
             SELECT
                 r.*,
                 u.nome AS utilizador_nome
             FROM resumo_sessao r
-            INNER JOIN utilizador u ON r.utilizador_id = u.id
+            INNER JOIN utilizador u
+                ON r.utilizador_id = u.id
             WHERE r.sessao_id = ?
-        `, [sessionId]);
+        `;
+
+        const parametros = [sessionId];
+
+        if (sessao.tipo === "pessoal") {
+            query += " AND r.utilizador_id = ?";
+            parametros.push(utilizadorId);
+        } else {
+            const temPapel = await verificarPapelClube(
+                utilizadorId,
+                sessao.clube_id,
+                ["admin", "treinador", "staff_medico"]
+            );
+
+            if (!temPapel) {
+                query += " AND r.utilizador_id = ?";
+                parametros.push(utilizadorId);
+            }
+        }
+
+        query += " ORDER BY r.utilizador_id";
+
+        const [rows] = await db.query(query, parametros);
 
         res.json(rows);
+
     } catch (error) {
         console.error(error);
-        res.status(500).json({ erro: "Erro ao consultar resumos da sessão." });
+        res.status(500).json({
+            erro: "Erro ao consultar resumos da sessão."
+        });
     }
 });
 
@@ -56,18 +192,50 @@ router.get("/session/:sessionId", async (req, res) => {
 router.get("/user/:userId", async (req, res) => {
     try {
         const { userId } = req.params;
+        const utilizadorId = req.user.id;
 
+        // O utilizador pode consultar sempre os seus próprios resumos
+        if (Number(userId) === Number(utilizadorId)) {
+            const [rows] = await db.query(`
+                SELECT *
+                FROM resumo_sessao
+                WHERE utilizador_id = ?
+                ORDER BY sessao_id DESC
+            `, [userId]);
+
+            return res.json(rows);
+        }
+
+        // Para consultar resumos de outra pessoa,
+        // tem de ser admin, treinador ou staff médico
+        // do clube associado à sessão.
         const [rows] = await db.query(`
-            SELECT *
-            FROM resumo_sessao
-            WHERE utilizador_id = ?
-            ORDER BY sessao_id DESC
-        `, [userId]);
+            SELECT r.*
+            FROM resumo_sessao r
+            INNER JOIN sessao s
+                ON r.sessao_id = s.id
+            INNER JOIN equipa e
+                ON s.equipa_id = e.id
+            INNER JOIN membro_clube mc
+                ON mc.clube_id = e.clube_id
+            WHERE r.utilizador_id = ?
+              AND mc.utilizador_id = ?
+              AND mc.ativo = TRUE
+              AND mc.papel IN (
+                  'admin',
+                  'treinador',
+                  'staff_medico'
+              )
+            ORDER BY r.sessao_id DESC
+        `, [userId, utilizadorId]);
 
         res.json(rows);
+
     } catch (error) {
         console.error(error);
-        res.status(500).json({ erro: "Erro ao consultar resumos do utilizador." });
+        res.status(500).json({
+            erro: "Erro ao consultar resumos do utilizador."
+        });
     }
 });
 
@@ -76,21 +244,43 @@ router.get("/user/:userId", async (req, res) => {
 // ==========================================
 
 router.post("/session/:sessionId/calculate", async (req, res) => {
-    const connection = await db.getConnection();
+    let connection;
 
     try {
         const { sessionId } = req.params;
+        const utilizadorId = req.user.id;
 
-        const [sessions] = await connection.query(
-            "SELECT id FROM sessao WHERE id = ?",
-            [sessionId]
-        );
+        const sessao = await obterSessao(sessionId);
 
-        if (sessions.length === 0) {
+        if (!sessao) {
             return res.status(404).json({
                 erro: "Sessão não encontrada."
             });
         }
+
+        // Sessão pessoal: apenas o proprietário pode calcular
+        if (sessao.tipo === "pessoal") {
+            if (Number(sessao.utilizador_id) !== Number(utilizadorId)) {
+                return res.status(403).json({
+                    erro: "Não tem permissão para calcular este resumo."
+                });
+            }
+        } else {
+            // Sessão de equipa: apenas admin ou treinador
+            const podeCalcular = await verificarPapelClube(
+                utilizadorId,
+                sessao.clube_id,
+                ["admin", "treinador"]
+            );
+
+            if (!podeCalcular) {
+                return res.status(403).json({
+                    erro: "Apenas administradores e treinadores podem calcular os resumos desta sessão."
+                });
+            }
+        }
+
+        connection = await db.getConnection();
 
         const [measurements] = await connection.query(`
             SELECT
@@ -101,7 +291,8 @@ router.post("/session/:sessionId/calculate", async (req, res) => {
                 a.velocidade_kmh,
                 u.fc_max
             FROM amostra a
-            INNER JOIN utilizador u ON a.utilizador_id = u.id
+            INNER JOIN utilizador u
+                ON a.utilizador_id = u.id
             WHERE a.sessao_id = ?
             ORDER BY a.utilizador_id, a.timestamp
         `, [sessionId]);
@@ -125,16 +316,20 @@ router.post("/session/:sessionId/calculate", async (req, res) => {
 
         const resultados = [];
 
+        await connection.beginTransaction();
+
         for (const [userId, amostras] of Object.entries(utilizadores)) {
             const fc = amostras
                 .map(a => Number(a.fc_bpm))
                 .filter(v => Number.isFinite(v) && v > 0);
 
             const spo2 = amostras
+                .filter(a => a.spo2 !== null)
                 .map(a => Number(a.spo2))
                 .filter(v => Number.isFinite(v));
 
             const velocidades = amostras
+                .filter(a => a.velocidade_kmh !== null)
                 .map(a => Number(a.velocidade_kmh))
                 .filter(v => Number.isFinite(v) && v >= 0);
 
@@ -170,16 +365,24 @@ router.post("/session/:sessionId/calculate", async (req, res) => {
                 const tempoAtual = new Date(atual.timestamp).getTime();
                 const tempoSeguinte = new Date(seguinte.timestamp).getTime();
 
-                let segundos = (tempoSeguinte - tempoAtual) / 1000;
+                const segundos = (tempoSeguinte - tempoAtual) / 1000;
 
                 // Ignorar intervalos superiores a 10 segundos
-                if (!Number.isFinite(segundos) || segundos <= 0 || segundos > 10) {
+                if (
+                    !Number.isFinite(segundos) ||
+                    segundos <= 0 ||
+                    segundos > 10
+                ) {
                     continue;
                 }
 
                 const velocidade = Number(atual.velocidade_kmh);
 
-                if (Number.isFinite(velocidade) && velocidade >= 0) {
+                if (
+                    atual.velocidade_kmh !== null &&
+                    Number.isFinite(velocidade) &&
+                    velocidade >= 0
+                ) {
                     distancia += (velocidade * 1000 / 3600) * segundos;
                 }
 
@@ -187,6 +390,7 @@ router.post("/session/:sessionId/calculate", async (req, res) => {
                 const fcMaxima = Number(atual.fc_max);
 
                 if (
+                    atual.fc_bpm !== null &&
                     Number.isFinite(fcAtual) &&
                     Number.isFinite(fcMaxima) &&
                     fcMaxima > 0
@@ -267,6 +471,8 @@ router.post("/session/:sessionId/calculate", async (req, res) => {
             });
         }
 
+        await connection.commit();
+
         res.status(200).json({
             mensagem: "Resumos calculados e guardados com sucesso.",
             sessao_id: Number(sessionId),
@@ -274,12 +480,20 @@ router.post("/session/:sessionId/calculate", async (req, res) => {
         });
 
     } catch (error) {
+        if (connection) {
+            await connection.rollback();
+        }
+
         console.error(error);
+
         res.status(500).json({
             erro: "Erro ao calcular os resumos da sessão."
         });
+
     } finally {
-        connection.release();
+        if (connection) {
+            connection.release();
+        }
     }
 });
 
@@ -290,11 +504,21 @@ router.post("/session/:sessionId/calculate", async (req, res) => {
 router.get("/:id", async (req, res) => {
     try {
         const { id } = req.params;
+        const utilizadorId = req.user.id;
 
-        const [rows] = await db.query(
-            "SELECT * FROM resumo_sessao WHERE id = ?",
-            [id]
-        );
+        const [rows] = await db.query(`
+            SELECT
+                r.*,
+                s.tipo AS sessao_tipo,
+                s.utilizador_id AS dono_sessao_id,
+                e.clube_id
+            FROM resumo_sessao r
+            INNER JOIN sessao s
+                ON r.sessao_id = s.id
+            LEFT JOIN equipa e
+                ON s.equipa_id = e.id
+            WHERE r.id = ?
+        `, [id]);
 
         if (rows.length === 0) {
             return res.status(404).json({
@@ -302,10 +526,34 @@ router.get("/:id", async (req, res) => {
             });
         }
 
-        res.json(rows[0]);
+        const resumo = rows[0];
+
+        // O próprio utilizador pode consultar o seu resumo
+        if (Number(resumo.utilizador_id) === Number(utilizadorId)) {
+            return res.json(resumo);
+        }
+
+        // Para consultar o resumo de outro jogador,
+        // é necessário ter um papel autorizado no clube
+        const autorizado = await verificarPapelClube(
+            utilizadorId,
+            resumo.clube_id,
+            ["admin", "treinador", "staff_medico"]
+        );
+
+        if (!autorizado) {
+            return res.status(403).json({
+                erro: "Não tem permissão para consultar este resumo."
+            });
+        }
+
+        res.json(resumo);
+
     } catch (error) {
         console.error(error);
-        res.status(500).json({ erro: "Erro ao consultar resumo." });
+        res.status(500).json({
+            erro: "Erro ao consultar resumo."
+        });
     }
 });
 

@@ -25,8 +25,15 @@ const alertsRoutes = require("./routes/alerts");
 
 const app = express();
 
+// ==========================================
+// CONFIGURAÇÕES GERAIS
+// ==========================================
+
 app.use(cors());
-app.use(express.json());
+
+app.use(express.json({
+    limit: "1mb"
+}));
 
 // ==========================================
 // ROTAS PÚBLICAS
@@ -59,13 +66,19 @@ app.get("/api/health", async (req, res) => {
     }
 });
 
-// Login público
+// ==========================================
+// AUTENTICAÇÃO
+// ==========================================
+
+// Login público: não necessita de JWT
 app.use("/api/auth", authRoutes);
+app.use("/api/users", usersRoutes);
 
 // ==========================================
 // MIDDLEWARE JWT
 // ==========================================
 
+// Todas as rotas /api seguintes exigem autenticação
 app.use("/api", authMiddleware);
 
 // ==========================================
@@ -75,7 +88,6 @@ app.use("/api", authMiddleware);
 app.use("/api/measurements", measurementsRoutes);
 app.use("/api/participants", participantsRoutes);
 app.use("/api/sessions", sessionsRoutes);
-app.use("/api/users", usersRoutes);
 app.use("/api/alerts", alertsRoutes);
 app.use("/api/alert-configurations", alertConfigurationsRoutes);
 app.use("/api/clubs", clubsRoutes);
@@ -86,6 +98,34 @@ app.use("/api/game-events", gameEventsRoutes);
 app.use("/api/devices", devicesRoutes);
 app.use("/api/device-assignments", deviceAssignmentsRoutes);
 app.use("/api/summaries", summariesRoutes);
+
+// ==========================================
+// ROTA NÃO ENCONTRADA
+// ==========================================
+
+app.use((req, res) => {
+    res.status(404).json({
+        erro: "Rota não encontrada."
+    });
+});
+
+// ==========================================
+// TRATAMENTO GERAL DE ERROS
+// ==========================================
+
+app.use((error, req, res, next) => {
+    console.error("Erro no servidor:", error);
+
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    res.status(error.status || 500).json({
+        erro: error.status === 413
+            ? "O pedido excede o tamanho permitido."
+            : "Ocorreu um erro interno no servidor."
+    });
+});
 
 // ==========================================
 // INICIAR SERVIDOR
