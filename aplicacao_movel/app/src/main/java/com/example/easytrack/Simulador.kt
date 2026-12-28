@@ -46,6 +46,8 @@ class JogadorAoVivo(val jogador: Jogador, var emCampo: Boolean) {
  */
 object Simulador {
 
+    var userRole: String = "treinador" // "treinador", "admin", "jogador"
+
     val jogadores: List<JogadorAoVivo> = Dados.jogadores.mapIndexed { i, j ->
         JogadorAoVivo(j, i in setOf(0, 1, 2, 5, 6))
     }

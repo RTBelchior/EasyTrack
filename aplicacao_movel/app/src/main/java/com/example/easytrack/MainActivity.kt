@@ -26,6 +26,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
+        if (Simulador.userRole == "jogador") {
+            nav.menu.removeItem(R.id.nav_jogo)
+        }
         nav.setOnItemSelectedListener { item ->
             val fragmento: Fragment = when (item.itemId) {
                 R.id.nav_painel -> PainelFragment()
