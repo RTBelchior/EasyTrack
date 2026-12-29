@@ -24,8 +24,8 @@ DFRobot_BloodOxygen_S_I2C sensor(&Wire, I2C_ADDRESS);
 
 // ---------------- WIFI ----------------
 
-const char* WIFI_SSID = "iPhone de Rogério";
-const char* WIFI_PASSWORD = "iphonerogerio";
+const char* WIFI_SSID = "Belchior";
+const char* WIFI_PASSWORD = "rodrigoerita0";
 
 // ---------------- BACKEND ----------------
 
