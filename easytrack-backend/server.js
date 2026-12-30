@@ -22,6 +22,8 @@ const gameEventsRoutes = require("./routes/gameEvents");
 const devicesRoutes = require("./routes/devices");
 const summariesRoutes = require("./routes/summaries");
 const alertsRoutes = require("./routes/alerts");
+const consoleSessionsRoutes = require("./routes/consoleSessions");
+const consoleMeasurementsRoutes = require("./routes/consoleMeasurements");
 
 const app = express();
 
@@ -73,6 +75,8 @@ app.get("/api/health", async (req, res) => {
 // Login público: não necessita de JWT
 app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
+app.use("/api/console-sessions", consoleSessionsRoutes);
+app.use("/api/console-measurements", consoleMeasurementsRoutes);
 
 // ==========================================
 // MIDDLEWARE JWT

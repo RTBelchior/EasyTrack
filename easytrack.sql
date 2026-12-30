@@ -120,6 +120,7 @@ CREATE TABLE consola (
   clube_id           INT UNSIGNED NOT NULL,
   numero_serie       VARCHAR(50) NOT NULL,
   nome               VARCHAR(100) NULL,
+  token_hash 		 VARCHAR(255) NULL,
   ultima_comunicacao DATETIME NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_consola_serie (numero_serie),

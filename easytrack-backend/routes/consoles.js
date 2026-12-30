@@ -2,6 +2,8 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../config/database");
+const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 
 // ==========================================
 // FUNÇÃO - Verificar papel no clube
@@ -123,6 +125,7 @@ router.get("/:id", async (req, res) => {
 // Apenas administradores
 // ==========================================
 
+
 router.post("/", async (req, res) => {
     try {
         const { clube_id, numero_serie, nome } = req.body;
@@ -150,22 +153,33 @@ router.post("/", async (req, res) => {
             });
         }
 
+        // Gerar token secreto exclusivo para esta consola
+        const token = crypto.randomBytes(32).toString("hex");
+
+        // Guardar apenas o hash do token
+        const tokenHash = await bcrypt.hash(token, 12);
+
         const [result] = await db.query(`
             INSERT INTO consola (
                 clube_id,
                 numero_serie,
-                nome
+                nome,
+                token_hash
             )
-            VALUES (?, ?, ?)
+            VALUES (?, ?, ?, ?)
         `, [
             clube_id,
             numero_serie.trim(),
-            nome || null
+            nome || null,
+            tokenHash
         ]);
 
         return res.status(201).json({
             mensagem: "Consola registada com sucesso.",
-            id: result.insertId
+            id: result.insertId,
+
+            // Mostrar apenas nesta resposta
+            token: token
         });
 
     } catch (error) {
@@ -188,6 +202,7 @@ router.post("/", async (req, res) => {
         });
     }
 });
+
 
 // ==========================================
 // PUT - Atualizar consola

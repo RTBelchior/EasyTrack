@@ -226,6 +226,22 @@ router.post("/", async (req, res) => {
                   AND ativo = TRUE
             `, [req.user.id, equipas[0].clube_id]);
 
+            // Verificar se a consola pertence ao clube da equipa
+            if (consola_id) {
+                const [consolas] = await db.query(`
+                     SELECT id
+                    FROM consola
+                    WHERE id = ?
+                    AND clube_id = ?
+            `, [consola_id, equipas[0].clube_id]);
+
+                if (consolas.length === 0) {
+                    return res.status(400).json({
+                        erro: "A consola selecionada não pertence ao clube desta equipa."
+                    });
+                }
+            }
+
             const autorizado = membros.some(m =>
                 ["admin", "treinador"].includes(m.papel)
             );
