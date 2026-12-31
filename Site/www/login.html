@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EasyTrack Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Exo+2:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="C:\xampp\htdocs\EasyTrack\Site\www\styles\login.css">
+</head>
+<body>
+<div class="page">
+
+  <!-- Lado da marca -->
+  <aside class="brand" aria-label="EasyTrack">
+    <img class="logo" src="C:\xampp\htdocs\EasyTrack\Site\www\imagesH\logo.png" alt="EasyTrack">
+
+    <div class="brand-copy">
+      <h1>Cada batimento,<br>sob controle.</h1>
+      <p>A pulseira que acompanha a frequência cardíaca do atleta em campo e mostra o esforço em tempo real.</p>
+      <ul class="points">
+        <li><span></span>BPM ao vivo em cada treino e jogo</li>
+        <li><span></span>Zonas de esforço e alertas de limite</li>
+        <li><span></span>Histórico completo por atleta</li>
+      </ul>
+    </div>
+
+    <svg class="brand-ecg" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="ghost" d="M0 62 H40 L52 62 L60 50 L68 62 H110 L118 70 L128 14 L140 100 L150 62 H178 L192 48 L206 62 H300 L312 62 L320 50 L328 62 H370 L378 70 L388 14 L400 100 L410 62 H438 L452 48 L466 62 H600"/>
+      <path class="trace" d="M0 62 H40 L52 62 L60 50 L68 62 H110 L118 70 L128 14 L140 100 L150 62 H178 L192 48 L206 62 H300 L312 62 L320 50 L328 62 H370 L378 70 L388 14 L400 100 L410 62 H438 L452 48 L466 62 H600"/>
+    </svg>
+  </aside>
+
+  <!-- Lado do formulário -->
+  <main class="auth">
+    <div class="card" id="card" data-mode="login">
+
+      <div class="tabs" role="tablist" aria-label="Acesso">
+        <span class="tab-ind" aria-hidden="true"></span>
+        <button type="button" class="tab" role="tab" id="tab-login" aria-selected="true" aria-controls="form-login" data-mode="login">Entrar</button>
+        <button type="button" class="tab" role="tab" id="tab-signup" aria-selected="false" aria-controls="form-signup" data-mode="signup" tabindex="-1">Criar conta</button>
+      </div>
+
+      <!-- ENTRAR -->
+      <form class="form" id="form-login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+        <header class="form-head">
+          <h2>Bem-vindo de volta</h2>
+          <p>Entre para ver o painel dos seus atletas.</p>
+        </header>
+
+        <div class="field">
+          <label for="l-email">E-mail</label>
+          <input id="l-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@clube.com" required>
+          <p class="err" id="l-email-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="l-pass">Senha</label>
+            <button type="button" class="link" id="forgot">Esqueci a senha</button>
+          </div>
+          <div class="pass">
+            <input id="l-pass" name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+            <button type="button" class="eye" data-target="l-pass" aria-label="Mostrar senha" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
+            </button>
+          </div>
+          <p class="err" id="l-pass-err" role="alert"></p>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="l-remember" checked>
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></span>
+          Manter conectado neste aparelho
+        </label>
+
+        <button class="btn submit" type="submit"><span class="btn-txt">Entrar</span><span class="spin" aria-hidden="true"></span></button>
+        <p class="switch">Ainda não tem conta? <button type="button" class="link" data-go="signup">Criar conta</button></p>
+      </form>
+
+      <!-- CRIAR CONTA -->
+      <form class="form" id="form-signup" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden>
+        <header class="form-head">
+          <h2>Crie sua conta</h2>
+          <p>Leva menos de um minuto. Depois é só vincular a pulseira.</p>
+        </header>
+
+        <div class="field">
+          <label for="s-name">Nome completo</label>
+          <input id="s-name" name="name" type="text" autocomplete="name" placeholder="Thiago Ribeiro" required>
+          <p class="err" id="s-name-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="s-email">E-mail</label>
+          <input id="s-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@clube.com" required>
+          <p class="err" id="s-email-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="s-pass">Senha</label>
+          <div class="pass">
+            <input id="s-pass" name="password" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required>
+            <button type="button" class="eye" data-target="s-pass" aria-label="Mostrar senha" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
+            </button>
+          </div>
+          <div class="meter" id="meter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="hint" id="meterTxt">Use letras, números e um símbolo.</p>
+          <p class="err" id="s-pass-err" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="s-band">Código da pulseira <span class="opt">opcional</span></label>
+          <input id="s-band" name="band" type="text" autocomplete="off" autocapitalize="characters" placeholder="ET-0000" maxlength="7">
+          <p class="hint">Está impresso na caixa e no verso da pulseira.</p>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="s-terms">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></span>
+          Li e aceito os termos de uso e a política de privacidade
+        </label>
+        <p class="err" id="s-terms-err" role="alert"></p>
+
+        <button class="btn submit" type="submit"><span class="btn-txt">Criar conta</span><span class="spin" aria-hidden="true"></span></button>
+        <p class="switch">Já tem conta? <button type="button" class="link" data-go="login">Entrar</button></p>
+      </form>
+
+    </div>
+    <p class="foot">Protótipo EasyTrack · nenhum dado é enviado ou guardado.</p>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="C:\xampp\htdocs\EasyTrack\Site\www\scripts\login.js"></script>
+</body>
+</html>
